@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammar boss battle</title>
+<meta name="claude:search" content="An English grammar quiz game for 11th grade in which you defeat Grammaroth, a cursed textbook boss, by answering multiple-choice questions. Every correct answer hits the boss's HP bar, wrong answers cost you hearts. Classroom look with a chalkboard, a wooden desk and paper cards, three chapters, a timer, 50:50 hints, critical hits and a review of your mistakes. Like an RPG boss fight or a quiz battle.">
+<meta name="theme-color" content="#6a3f22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&family=Lexend:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--board:#202a2b;--chalk:#f3f0e6;--dim:#b8c1bd;--red:#ff5a4f;--blue:#8fd0f4;--paper:#fbf7ee;--ink:#1c2224;--wood2:#4c2e18;--disp:"Cabin Sketch","Chalkboard SE","Comic Sans MS",cursive;--txt:Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wood2);color:var(--chalk);font:16px/1.5 var(--txt);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{display:block}
+.hide{display:none!important}
+.board{position:relative;overflow:hidden;background:radial-gradient(70% 45% at 20% 10%,rgba(255,255,255,.07),transparent 70%),radial-gradient(55% 40% at 85% 80%,rgba(255,255,255,.05),transparent 70%),linear-gradient(170deg,transparent 42%,rgba(255,255,255,.035) 48%,transparent 56%),var(--board);border-inline:8px solid #6b4124;box-shadow:inset 0 10px 18px rgba(0,0,0,.35)}
+.doodles{position:absolute;inset:0;pointer-events:none}
+.doodles span{position:absolute;font:700 clamp(15px,2.3vw,22px)/1 var(--disp);color:rgba(243,240,230,.11);transform:rotate(var(--r));white-space:nowrap}
+.tray{position:relative;z-index:2;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 14px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(#9a6236,#6c4122);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 4px 10px rgba(0,0,0,.35)}
+.desk{background:repeating-linear-gradient(180deg,rgba(0,0,0,.09) 0 1px,transparent 1px 10px),linear-gradient(#5d3a20,#482b16)}
+.paper{background:linear-gradient(90deg,transparent 26px,rgba(255,90,79,.45) 26px 27.5px,transparent 27.5px),repeating-linear-gradient(180deg,transparent 0 29px,rgba(60,110,190,.15) 29px 30px),var(--paper);color:var(--ink);border-radius:8px;box-shadow:0 3px 0 rgba(0,0,0,.28),0 12px 24px rgba(0,0,0,.28)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:14px;font:700 17px/1.1 var(--txt)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pri{background:var(--blue);color:var(--ink);box-shadow:0 4px 0 #3c7fa6}.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #3c7fa6}
+.sec{border:2px solid rgba(243,240,230,.75);color:var(--chalk)}.sec:active{transform:translateY(2px)}
+.lead{position:relative;margin:0;max-width:32em;color:var(--dim);font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gF" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4a3d"/><stop offset=".55" stop-color="#ff8f4d"/><stop offset="1" stop-color="#ffd683"/></linearGradient></defs></svg>
+<div id="app">
+<style>
+#app{height:100%;display:flex;flex-direction:column}
+claude-header{position:relative;z-index:5;display:flex;align-items:center;gap:8px;flex:none;min-height:56px;padding:6px 12px;background:linear-gradient(#8d5631,#673d21);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.14);--claude-color:#f3f0e6;--claude-background:rgba(0,0,0,.22);--claude-radius:12px;--claude-height:44px;--claude-font-family:Lexend,system-ui,sans-serif}
+.ib{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.22)}
+.ib svg{width:22px;height:22px;fill:none;stroke:var(--chalk);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#label{font:700 17px/1.2 var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+#screens{position:relative;flex:1;min-height:0}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scr.on{display:flex}
+.aura{position:absolute;inset:4% 10%;border-radius:50%;background:radial-gradient(closest-side,var(--au,rgba(143,208,244,.32)),transparent);animation:pulse 3.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6;transform:scale(.93)}}
+.bubble{position:absolute;z-index:3;top:2%;right:3%;max-width:min(52%,250px);margin:0;padding:9px 13px;border:2px solid rgba(243,240,230,.85);border-radius:16px;background:#141b1c;font:600 14px/1.35 var(--txt);color:var(--chalk);opacity:0;transform:translateY(6px) scale(.96);transition:opacity .25s,transform .25s;pointer-events:none}
+.bubble.on{opacity:1;transform:none}
+.bubble::after{content:"";position:absolute;left:22px;bottom:-9px;width:14px;height:14px;background:#141b1c;border-right:2px solid rgba(243,240,230,.85);border-bottom:2px solid rgba(243,240,230,.85);transform:rotate(45deg)}
+.boss{--c1:#3f72b8;--c2:#2c5590;--c3:#1d3b68;--eye:#fffdf5;overflow:visible}
+.boss.p2{--c1:#d0632f;--c2:#a6481f;--c3:#743113;--eye:#ffe0a0}
+.boss.p3{--c1:#a3202e;--c2:#741520;--c3:#480c13;--eye:#ff9d90}
+.c1{fill:var(--c1)}.c2{fill:var(--c2)}.c3{fill:var(--c3)}.ew{fill:var(--eye)}
+.c1,.c2,.c3,.ew{transition:fill .6s}
+.bob{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-1.2deg)}}
+.shd{animation:shd 3s ease-in-out infinite;transform-origin:138px 238px}
+@keyframes shd{50%{transform:scaleX(.86);opacity:.65}}
+.crk,.spk,.flm,.glw{opacity:0;transition:opacity .5s}
+.p2 .crk,.p3 .crk,.p2 .spk,.p3 .spk,.p3 .flm,.p3 .glw{opacity:1}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:fl .55s ease-in-out infinite alternate}
+.fl.b{animation-duration:.7s;animation-delay:-.3s}
+@keyframes fl{to{transform:scale(.88,1.12)}}
+.brl,.brr{transform-box:fill-box;transform-origin:50% 50%;transition:transform .4s}
+.p2 .brl{transform:rotate(9deg)}.p2 .brr{transform:rotate(-9deg)}
+.p3 .brl{transform:translateY(2px) rotate(15deg)}.p3 .brr{transform:translateY(2px) rotate(-15deg)}
+.eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 5.5s infinite}
+@keyframes blink{0%,93%,100%{transform:none}95%{transform:scaleY(.1)}}
+.mth{transform-box:fill-box;transform-origin:50% 0;transition:transform .2s}
+.roar .mth{transform:scaleY(1.45)}
+.laugh .mth{animation:laugh .28s ease-in-out infinite alternate}
+@keyframes laugh{to{transform:scaleY(1.4)}}
+.laugh .bob{animation-duration:.7s}
+.kx{display:none}.ko .eyes,.ko .brl,.ko .brr{display:none}.ko .kx{display:inline}
+.ko .bob{animation:none;transform:translateY(8px) rotate(-9deg)}
+.flash{fill:#fff;opacity:0}
+</style>
+<claude-header id="top">
+<button class="ib hide" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+<span id="label">Grammar boss battle</span>
+<span class="sp"></span>
+<button class="ib" id="bSnd" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path id="sndW" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path id="sndX" class="hide" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+</claude-header>
+<main id="screens">
+
+<section class="scr on" id="sStart" aria-labelledby="h1">
+<style>
+#sStart .board{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:18px 16px 18px}
+#h1{position:relative;margin:4px 0 0;font:700 clamp(38px,10vw,52px)/1.05 var(--disp);color:var(--chalk)}
+.hero{position:relative;flex:1;width:100%;min-height:160px}
+.hero .boss{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-height:min(340px,44vh)}
+.hero .bubble{max-width:min(46%,250px)}
+@media (max-height:700px){.hero .bubble{display:none}}
+@media (max-width:380px){.btn{padding:0 14px}}
+.btns{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.small{position:relative;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:14px;color:var(--dim)}
+.mst{display:inline-flex;gap:2px}.mst svg{width:16px;height:16px;fill:rgba(243,240,230,.25)}.mst .on svg{fill:var(--chalk)}
+#sStart .tray{justify-content:center;gap:8px 26px}
+.sw{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;font:600 15px/1.2 var(--txt);cursor:pointer;user-select:none}
+.sw input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.sw i{position:relative;flex:none;width:44px;height:26px;border-radius:99px;background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 2px rgba(243,240,230,.5);transition:background .2s}
+.sw i::after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--chalk);transition:transform .2s}
+.sw input:checked+i{background:var(--blue);box-shadow:none}
+.sw input:checked+i::after{transform:translateX(18px);background:var(--ink)}
+.sw input:focus-visible+i{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+<div class="board">
+<div class="doodles" aria-hidden="true">
+<span style="left:4%;top:7%;--r:-8deg">have + V3</span>
+<span style="right:4%;top:15%;--r:6deg">If I were…</span>
+<span style="left:3%;top:44%;--r:-5deg">since 2019 · for 5 years</span>
+<span style="right:3%;top:52%;--r:5deg">give up = stop trying</span>
+<span style="left:6%;bottom:9%;--r:4deg">was / were + -ing</span>
+<span style="right:5%;bottom:14%;--r:-6deg">-ful · -less · -ness</span>
+</div>
+<h1 id="h1">Grammar Boss Battle</h1>
+<p class="lead">Defeat Grammaroth, the cursed textbook, with your English.</p>
+<div class="hero">
+<div class="aura"></div>
+<svg class="boss p1" viewBox="0 -14 260 266" role="img" aria-label="Grammaroth: a cursed textbook monster with angry eyes and sharp teeth">
+<ellipse class="shd" cx="138" cy="238" rx="62" ry="9" fill="rgba(0,0,0,.35)"/>
+<g class="bob">
+<g class="flm">
+<g transform="translate(104 70)"><path class="fl" d="M0 0C-17-8-15-30-3-52C-4-38 6-34 5-22C11-29 12-38 9-50C22-33 19-6 0 0Z" fill="url(#gF)"/></g>
+<g transform="translate(140 64)"><path class="fl b" d="M0 0C-24-10-22-44-4-74C-6-54 8-48 7-31C16-41 17-54 13-70C31-46 27-9 0 0Z" fill="url(#gF)"/></g>
+<g transform="translate(178 70)"><path class="fl" d="M0 0C-17-8-15-30-3-52C-4-38 6-34 5-22C11-29 12-38 9-50C22-33 19-6 0 0Z" fill="url(#gF)"/></g>
+</g>
+<g class="spk" fill="#f4ecd9" stroke="#b8a985" stroke-width="1.5" stroke-linejoin="round"><path d="M94 60L101 31L113 58Z"/><path d="M122 58L133 22L146 57Z"/><path d="M152 58L167 30L172 59Z"/><path d="M178 61L196 42L193 66Z"/></g>
+<rect class="c3" x="84" y="60" width="124" height="154" rx="12"/>
+<rect x="78" y="57" width="124" height="152" rx="8" fill="#efe5cf"/>
+<path d="M196 64V200M199 66V202M202 70V201M86 203H194M88 206H196" stroke="#c9bb99" stroke-width="1.2" fill="none"/>
+<rect class="c1" x="70" y="52" width="124" height="150" rx="12"/>
+<path class="c2" d="M174 52H182Q194 52 194 64V190Q194 202 182 202H82Q70 202 70 190V188Q176 192 174 52Z"/>
+<path d="M70 64Q70 52 82 52H88V202H82Q70 202 70 190Z" fill="rgba(0,0,0,.25)"/>
+<path d="M76 196V66Q76 58 84 58H186" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
+<rect x="70" y="72" width="18" height="6" fill="#d9ad55"/><rect x="70" y="176" width="18" height="6" fill="#d9ad55"/>
+<path d="M166 52H182Q194 52 194 64V80Z" fill="#d9ad55"/><path d="M166 202H182Q194 202 194 190V174Z" fill="#b98f3e"/>
+<rect x="102" y="66" width="76" height="22" rx="5" fill="rgba(0,0,0,.28)" stroke="#d9ad55" stroke-width="1.6"/>
+<text x="140" y="82" text-anchor="middle" font-family="Lexend,Arial,sans-serif" font-size="12.5" font-weight="800" fill="#e9c473">GRAMMAR</text>
+<g class="crk" fill="none" stroke="#1b1110" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M94 52L100 64L95 72L104 84"/><path d="M194 126L183 131L180 140L170 143"/><path d="M118 202L123 192L116 185"/></g>
+<g class="glw"><circle class="ew" cx="118" cy="116" r="23" opacity=".22"/><circle class="ew" cx="160" cy="116" r="23" opacity=".22"/></g>
+<g class="eyes">
+<ellipse class="ew" cx="118" cy="116" rx="15" ry="13"/><ellipse class="ew" cx="160" cy="116" rx="15" ry="13"/>
+<ellipse cx="121" cy="118" rx="4.6" ry="8" fill="#170d0c"/><ellipse cx="157" cy="118" rx="4.6" ry="8" fill="#170d0c"/>
+<circle cx="123" cy="113" r="2" fill="#fff"/><circle cx="159" cy="113" r="2" fill="#fff"/>
+</g>
+<path class="brl" d="M100 98L134 106" stroke="#1b1110" stroke-width="8" stroke-linecap="round"/>
+<path class="brr" d="M178 98L144 106" stroke="#1b1110" stroke-width="8" stroke-linecap="round"/>
+<g class="kx" stroke="#1b1110" stroke-width="5" stroke-linecap="round"><path d="M108 106L128 126M128 106L108 126"/><path d="M150 106L170 126M170 106L150 126"/></g>
+<g class="mth">
+<path d="M106 150Q140 141 174 150Q170 182 140 186Q110 182 106 150Z" fill="#2a0b0f"/>
+<path d="M108 150Q140 142 172 150L167 161L161 149.5L155 162L149 148.5L143 162L137 148.2L131 162L125 148.5L119 162L113 149.6L110 158Z" fill="#fffaf0"/>
+<path d="M118 178Q140 188 162 178L158 170L152 179.5L146 169L140 180.5L134 169L128 179.5L122 170Z" fill="#fffaf0"/>
+</g>
+<path d="M152 204V238L146 231L140 238V204Z" fill="#d93f3f"/>
+<rect class="flash" x="70" y="52" width="138" height="162" rx="12"/>
+</g>
+</svg>
+<p class="bubble on">No student has ever passed my test!</p>
+</div>
+<div class="btns"><button class="btn pri" id="bStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>Start battle</button><button class="btn sec" id="bRules">How to play</button></div>
+<p class="small" id="info">75 questions · 3 chapters · 11th grade, B1–B2</p>
+<p class="small hide" id="best"></p>
+</div>
+<div class="tray">
+<label class="sw"><input type="checkbox" id="oT" checked><i></i>Timer 30 s</label>
+<label class="sw"><input type="checkbox" id="oS" checked><i></i>Sound</label>
+</div>
+</section>
+
+<section class="scr" id="sBattle" aria-label="Battle">
+<style>
+#sBattle.on{display:grid;grid-template-rows:minmax(200px,1fr) auto auto}
+.bb{display:flex;flex-direction:column;padding:10px 14px 4px}
+.bhud{position:relative;z-index:2;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.bn b{display:block;font:700 26px/1 var(--disp)}
+.bn span{font-size:13px;color:var(--dim)}
+.hp{position:relative;flex:1 1 120px;height:24px;border:2px solid rgba(243,240,230,.85);border-radius:99px;overflow:hidden;background:rgba(0,0,0,.35)}
+.hp i{position:absolute;left:0;top:0;bottom:0;width:100%}
+#hpG{background:#ffd0ca;transition:width .5s .35s ease-out}
+#hpF{background:var(--red);transition:width .3s ease-out}
+.hp.low #hpF{animation:low .8s ease-in-out infinite alternate}
+@keyframes low{to{opacity:.6}}
+#hpT{position:absolute;inset:0;display:grid;place-items:center;font:700 13px/1 var(--txt);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.stage{position:relative;flex:1;min-height:0}
+.bw{position:absolute;inset:0;margin:auto;max-height:300px}
+.bw .boss{width:100%;height:100%}
+.hearts{display:flex;gap:2px}
+.bt{gap:8px}
+.h{width:21px;height:21px}.h svg{width:100%;height:100%;overflow:visible}
+.hb{fill:var(--red);stroke:#7a1d17;stroke-width:1.2}
+.hl{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.7;stroke-linecap:round}
+.hc{display:none;fill:none;stroke:rgba(243,240,230,.6);stroke-width:1.4;stroke-linejoin:round}
+.h.off .hb{fill:rgba(0,0,0,.28);stroke:rgba(243,240,230,.5);stroke-dasharray:2.5 2}
+.h.off .hl{display:none}.h.off .hc{display:inline}
+.combo{display:flex;align-items:center;gap:4px;font:600 13px/1 var(--txt)}
+.combo i{width:11px;height:11px;border-radius:50%;border:2px solid rgba(243,240,230,.8)}
+.combo i.on{background:var(--blue);border-color:var(--blue)}
+.combo.ready i{animation:rdy .55s ease-in-out infinite alternate}
+.combo.ready span{color:var(--blue)}
+@keyframes rdy{to{transform:scale(1.3)}}
+#comboT{margin-left:3px;white-space:nowrap}
+.hint{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:12px;border:2px solid var(--blue);background:rgba(0,0,0,.28);font:700 15px/1 var(--txt)}
+.hint b{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--blue);color:var(--ink);font-size:12px}
+.hint:disabled{opacity:.45;border-color:rgba(243,240,230,.45);cursor:default}
+.hint:disabled b{background:rgba(243,240,230,.45)}
+.qd{display:flex;flex-direction:column;gap:10px;padding:12px 14px 16px}
+.qd>*{width:100%;max-width:660px;margin-inline:auto}
+.timer{display:flex;align-items:center;gap:8px;font:700 14px/1 var(--txt)}
+.timer svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.tt{flex:1;height:8px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
+#tF{display:block;height:100%;background:var(--blue);transform-origin:left center}
+.timer.low{color:#ffb4ad}.timer.low #tF{background:var(--red)}
+#tS{min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+.card{padding:12px 16px 14px 40px}
+.cm{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 13px/1.2 var(--txt);color:#5a6366}
+.chip{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--ink);color:var(--paper);font:600 13px/1.2 var(--txt)}
+.qt{margin:8px 0 0;font:600 clamp(18px,4.8vw,22px)/1.4 var(--txt);min-height:1.4em}
+.gap{display:inline-block;min-width:4.2em;height:1.05em;border-bottom:2.5px dashed var(--ink);vertical-align:baseline}
+.gap.f{min-width:0;height:auto;border-bottom-style:solid;border-color:#1f8a4c;color:#1f8a4c;font-weight:800;padding:0 2px}
+.root{display:inline-block;margin-left:4px;padding:0 7px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:.82em;font-weight:700}
+.ans{display:grid;gap:8px}
+.a{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 12px;border-radius:12px;background:#f6f1e6;color:var(--ink);text-align:left;font:600 17px/1.25 var(--txt);box-shadow:0 3px 0 #b6a88c;transition:transform .12s,background-color .2s,box-shadow .12s,opacity .25s}
+@media (hover:hover){.a:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 #b6a88c}}
+.a:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #b6a88c}
+.a:disabled{cursor:default}
+.a .l{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);font:800 14px/1 var(--txt)}
+.a.ok,.a.right{background:#d9f3e3;box-shadow:0 3px 0 #2f9e5f}
+.a.ok .l,.a.right .l{background:#2f9e5f;border-color:#2f9e5f;color:#fff}
+.a.bad{background:#fde0dc;box-shadow:0 3px 0 #d8453b}
+.a.bad .l{background:#d8453b;border-color:#d8453b;color:#fff}
+.a.gone{opacity:.3}.a.gone .x{text-decoration:line-through}
+.fb{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.28),0 12px 24px rgba(0,0,0,.25)}
+.fh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v{display:flex;align-items:center;gap:8px;font:700 26px/1.05 var(--disp)}
+.v svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.v.ok{color:#1f8a4c}.v.bad{color:#c9362c}
+.dm{font:700 14px/1 var(--txt);color:#5a6366;white-space:nowrap}
+.fa{margin:0;font-size:16px}.fa s{color:#c9362c}.fa b{color:#1f8a4c}
+.tip{margin:0;font-size:15px;line-height:1.45;color:#2b3336}
+.tip b{color:var(--ink)}
+.nx{width:100%;margin-top:auto}
+@media (max-height:700px){#sBattle.on{grid-template-rows:minmax(170px,1fr) auto auto}.bb{padding-top:8px}.bn b{font-size:22px}.a{min-height:46px;font-size:16px}.ans{gap:6px}.qt{font-size:17px;margin-top:6px}.card{padding-block:9px 11px}.qd{gap:7px;padding-block:9px 12px}}
+@media (min-width:880px){
+#sBattle.on{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.bb{grid-area:1/1}.bt{grid-area:2/1}.qd{grid-area:1/2/3/3;justify-content:center;padding:24px 28px}
+.bw{max-height:430px}
+.qt{font-size:24px}.a{min-height:60px;font-size:18px}
+}
+</style>
+<div class="board bb">
+<div class="doodles" aria-hidden="true">
+<span style="left:2%;top:38%;--r:-4deg">will have + V3</span>
+<span style="left:3%;bottom:7%;--r:-6deg">a / an / the</span>
+<span style="right:3%;bottom:11%;--r:5deg">Never have I…</span>
+</div>
+<div class="bhud">
+<div class="bn"><b>Grammaroth</b><span id="bSub">The awakening</span></div>
+<div class="hp" id="hpBar" role="progressbar" aria-label="Boss HP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="hpG"></i><i id="hpF"></i><span id="hpT">100 / 100</span></div>
+</div>
+<div class="stage" id="stage"><div class="aura"></div><div class="bw" id="bw"></div><p class="bubble" id="bub" aria-live="polite"></p></div>
+</div>
+<div class="tray bt">
+<div class="hearts" id="hearts" role="img" aria-label="Hearts: 5 of 5"></div>
+<div class="combo" id="combo"><i></i><i></i><i></i><span id="comboT">Streak 0</span></div>
+<button class="hint" id="bHint" aria-label="Use 50:50">50:50 <b id="hintN">1</b></button>
+</div>
+<div class="desk qd">
+<div class="timer" id="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg><div class="tt"><i id="tF"></i></div><span id="tS">30</span></div>
+<div class="card paper" id="card"><div class="cm"><span class="chip" id="qCat">Get ready</span><span id="qNo"></span></div><p class="qt" id="qT"></p></div>
+<div class="ans" id="ans"></div>
+<div class="fb hide" id="fb" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="scr" id="sEnd" aria-labelledby="eT">
+<style>
+#sEnd .board{flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px 16px 20px}
+#eT{position:relative;margin:0;font:700 clamp(40px,11vw,52px)/1.05 var(--disp)}
+.ehero{position:relative;width:min(240px,60vw);aspect-ratio:130/133;display:grid;place-items:center}
+.ehero .boss{width:100%;height:100%}
+#bwE{width:100%;height:100%}
+.stars{position:relative;display:flex;gap:8px}
+.stars span{width:44px;height:44px}
+.stars svg{width:100%;height:100%;fill:rgba(243,240,230,.14);stroke:rgba(243,240,230,.5);stroke-width:1.2;stroke-linejoin:round}
+.stars .on svg{fill:var(--chalk);stroke:var(--chalk)}
+.rank{position:relative;margin:0;font:700 20px/1.2 var(--txt)}
+.ed{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 14px 24px}
+.ed>*{width:100%;max-width:760px;margin-inline:auto}
+.rep,.rev{padding:16px 18px 18px 42px}
+.rh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ed h3{margin:0;font:700 26px/1.1 var(--disp);color:var(--ink)}
+.stamp{flex:none;display:grid;place-items:center;width:64px;height:64px;border:4px solid #d8453b;border-radius:50%;color:#d8453b;font:700 28px/1 var(--disp);transform:rotate(-12deg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 16px;margin:12px 0 0}
+.sg div{display:flex;flex-direction:column-reverse}
+.sg dt{font-size:14px;color:#5a6366}
+.sg dd{margin:0;font:800 30px/1.15 var(--txt);color:var(--ink)}
+.sg div:first-child dd{color:#c9362c}
+.tp{margin:6px 0 0;font-size:15px;color:#2b3336}
+.nb{font-weight:700;color:#1f8a4c}
+.ml{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.ml li{padding-top:12px;border-top:1px dashed rgba(28,34,36,.3)}
+.ml .chip{font-size:12px}
+.rq{margin:6px 0 2px;font:600 17px/1.4 var(--txt)}
+.ry{margin:0 0 2px;font-size:15px}.ry s{color:#c9362c}.ry b{color:#1f8a4c}
+.ed .btns{justify-content:center}
+</style>
+<div class="board">
+<div class="doodles" aria-hidden="true">
+<span style="left:4%;top:10%;--r:-7deg">had + V3</span>
+<span style="right:4%;top:22%;--r:6deg">used to + verb</span>
+<span style="left:5%;bottom:12%;--r:5deg">Not only… but also</span>
+</div>
+<h2 id="eT">Victory!</h2>
+<p class="lead" id="eS"></p>
+<div class="ehero"><div class="aura"></div><div id="bwE"></div></div>
+<div class="stars" id="stars" role="img"></div>
+<p class="rank" id="rank"></p>
+</div>
+<div class="desk ed">
+<div class="rep paper"><div class="rh"><div><h3>Report card</h3><p class="tp nb hide" id="newB">New personal best!</p></div><span class="stamp" id="grade" aria-label="Grade">A</span></div><dl class="sg" id="sg"></dl></div>
+<div class="rev paper"><h3 id="mT">Your mistakes</h3><p class="tp" id="tp"></p><ol class="ml" id="ml"></ol></div>
+<div class="btns"><button class="btn pri" id="bAgain">Play again</button><button class="btn sec" id="bMenu">Main menu</button></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(8,12,13,.74)}
+.pan{position:relative;width:min(560px,100%);max-height:100%;overflow-y:auto;padding:24px 20px;border:8px solid #6b4124;border-radius:16px;background:var(--board);box-shadow:0 24px 60px rgba(0,0,0,.55);text-align:center}
+.pan h2{margin:0;font:700 clamp(36px,9vw,52px)/1.05 var(--disp)}
+.pan .lead{margin:8px auto 0}
+.col{display:grid;gap:10px;margin-top:18px}
+.col .sw{justify-content:center}
+#ovCh{cursor:pointer}
+.chs{margin:4px 0 0;font:600 18px/1.3 var(--txt);color:var(--dim)}
+.chq{margin:14px auto 0;max-width:26em;font:italic 600 17px/1.45 var(--txt)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.chips span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:rgba(0,0,0,.3);border:1.5px solid rgba(243,240,230,.35);font:600 14px/1 var(--txt)}
+.chips svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+.chips .hr{color:#ff8a80}.chips .bl{color:var(--blue)}
+.tap{margin:16px 0 0;font-size:14px;color:var(--dim)}
+.rules{text-align:left}
+.rules h2{text-align:center}
+.goal{margin:10px 0 0;text-align:center;font-size:17px}
+.rl{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.rl li{display:flex;gap:12px;align-items:flex-start}
+.ri{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.3);border:1.5px solid rgba(243,240,230,.3);color:var(--blue);font:800 11px/1 var(--txt)}
+.ri svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ri.r{color:#ff8a80}
+.rl p{margin:0;font-size:16px;line-height:1.45}
+.kb{margin:14px 0 0;font-size:14px;color:var(--dim)}
+.rules .btn{width:100%;margin-top:18px}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#fx>*{position:absolute;left:0;top:0;font-style:normal}
+#flash{position:fixed;inset:0;z-index:31;pointer-events:none;background:var(--red);opacity:0}
+.shot{padding:8px 14px;border-radius:99px;background:var(--blue);color:var(--ink);font:800 16px/1 var(--txt);white-space:nowrap;box-shadow:0 0 0 3px rgba(143,208,244,.35),0 0 24px rgba(143,208,244,.8)}
+.shot.c{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.45),0 0 32px #fff}
+.pd{width:8px;height:8px;border-radius:50%;background:var(--chalk)}
+.pl{font:800 20px/1 var(--txt)}
+.pg{width:15px;height:19px;border-radius:2px;background:repeating-linear-gradient(180deg,#f4ecd9 0 3px,#d6c9a8 3px 4px)}
+.dmg{font:700 42px/1 var(--disp);color:#fff;white-space:nowrap;text-shadow:0 3px 0 #7a1d17,0 0 14px rgba(255,90,79,.85);transform:translate(-50%,-50%)}
+.dmg.c{font-size:50px}
+.ink{width:28px;height:28px;border-radius:58% 42% 55% 45%/52% 60% 40% 48%;background:var(--red);box-shadow:0 0 16px rgba(255,90,79,.85)}
+.splat{width:74px;height:74px}.splat svg{width:100%;height:100%;fill:var(--red)}
+.cf{font:700 24px/1 var(--disp)}
+</style>
+
+<div class="ov hide" id="ovCh" role="dialog" aria-modal="true" aria-labelledby="chT">
+<div class="pan">
+<h2 id="chT">Chapter 1</h2>
+<p class="chs" id="chS">The awakening</p>
+<p class="chq" id="chQ"></p>
+<div class="chips" id="chI"></div>
+<p class="tap">Tap anywhere to start</p>
+</div>
+</div>
+
+<div class="ov hide" id="ovPause" role="dialog" aria-modal="true" aria-labelledby="pT">
+<div class="pan">
+<h2 id="pT">Paused</h2>
+<p class="lead">Grammaroth is waiting. So is your timer.</p>
+<div class="col">
+<button class="btn pri" id="bRes">Resume</button>
+<button class="btn sec" id="bHow">How to play</button>
+<label class="sw"><input type="checkbox" id="oT2" checked><i></i>Timer 30 s</label>
+<button class="btn sec" id="bRe">Restart battle</button>
+<button class="btn sec" id="bQuit">Quit to menu</button>
+</div>
+</div>
+</div>
+
+<div class="ov hide" id="ovRules" role="dialog" aria-modal="true" aria-labelledby="rT">
+<div class="pan rules">
+<h2 id="rT">How to play</h2>
+<p class="goal">Defeat <b>Grammaroth, the cursed textbook</b>, before he defeats you!</p>
+<ul class="rl">
+<li><span class="ri"><svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5.3 7.9 4.8 4 5v13c3.9-.2 6.3.3 8 1.5 1.7-1.2 4.1-1.7 8-1.5V5c-3.9-.2-6.3.3-8 1.5zM12 6.5v13"/></svg></span><p>Every question has <b>four answers</b>. Only one of them is correct.</p></li>
+<li><span class="ri"><svg viewBox="0 0 24 24"><path d="M4 20l4.2-1 10.6-10.6a2 2 0 0 0 0-2.8l-.4-.4a2 2 0 0 0-2.8 0L5 15.8zM14 7l3 3"/></svg></span><p>A <b>correct answer</b> hits the boss and takes away some of his HP.</p></li>
+<li><span class="ri r"><svg viewBox="0 0 24 24"><path d="M12 20.5S3 14.8 3 8.6C3 5.9 5.1 4 7.6 4c1.8 0 3.4 1 4.4 2.5C13 5 14.6 4 16.4 4 18.9 4 21 5.9 21 8.6c0 6.2-9 11.9-9 11.9z"/></svg></span><p>A <b>wrong answer</b>, or no answer before the timer runs out, costs you <b>one heart</b>. You start with 5 hearts.</p></li>
+<li><span class="ri"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><p><b>Three correct answers in a row</b> make a critical hit: double damage!</p></li>
+<li><span class="ri">50:50</span><p>The <b>50:50</b> button removes two wrong answers. You get one in every chapter.</p></li>
+<li><span class="ri"><svg viewBox="0 0 24 24"><path d="M12 4l9 4.5-9 4.5-9-4.5zM3 13l9 4.5 9-4.5M3 17l9 4.5 9-4.5"/></svg></span><p>The battle has <b>three chapters</b>. In every new chapter the boss gets a new HP bar, your hits get stronger and you get one heart back.</p></li>
+<li><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></span><p>You have <b>30 seconds</b> for each question. You can switch the timer off on the start screen or in the pause menu.</p></li>
+<li><span class="ri"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></span><p><b>You win</b> when the boss has 0 HP in the final chapter. <b>You lose</b> when you have no hearts left.</p></li>
+</ul>
+<p class="kb">After every answer, read the short tip: it explains the rule. On a computer you can press 1–4 or A–D to answer, H for 50:50 and Esc to pause.</p>
+<button class="btn pri" id="bGot">Got it, let's fight!</button>
+</div>
+</div>
+
+<div id="fx" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MAXH = 5, TIME = 30000, LET = "ABCD";
+
+/* Question bank: [topic, question, [correct answer, wrong, wrong, wrong], tip]. One list per chapter. */
+const BANK = [[
+["Tenses","Look! The children ___ in the garden.",["are playing","play","played","have played"],"“Look!” shows that it is happening right now → Present Continuous."],
+["Tenses","Water ___ at 100 degrees Celsius.",["boils","is boiling","boiled","has boiled"],"Scientific facts and general truths → Present Simple."],
+["Tenses","My sister ___ to the gym every Saturday.",["goes","go","going","gone"],"A routine → Present Simple. With he / she / it, add -s or -es."],
+["Tenses","I ___ my keys yesterday, so I couldn't open the door.",["lost","have lost","lose","was losing"],"“Yesterday” is finished past time → Past Simple, not Present Perfect."],
+["Tenses","I ___ a shower when the lights went out.",["was having","have","have had","am having"],"An action in progress (Past Continuous) is interrupted by a short action (Past Simple)."],
+["Tenses","Have you ever ___ sushi?",["eaten","ate","eat","eating"],"Present Perfect = have + past participle: eat – ate – eaten."],
+["Tenses","We haven't finished the project ___.",["yet","already","still","ever"],"“Yet” goes at the end of negative sentences and questions in the Present Perfect."],
+["Prepositions","I have known her ___ ten years.",["for","since","during","ago"],"“For” + a period of time (ten years); “since” + a starting point (since 2020)."],
+["Prepositions","My birthday is ___ May.",["in","on","at","by"],"Use “in” with months, seasons and years."],
+["Prepositions","Let's meet ___ Monday morning.",["on","in","at","for"],"Use “on” with days, even with a part of the day: on Monday morning."],
+["Articles","She is ___ honest person.",["an","a","some","(no article)"],"“Honest” starts with a vowel sound (the h is silent), so we use “an”."],
+["Articles","___ Dnipro flows through Kyiv.",["The","A","An","(no article)"],"Use “the” with rivers, seas and oceans: the Dnipro, the Black Sea."],
+["Comparatives","This test is ___ than the last one.",["easier","more easy","easiest","the easiest"],"Adjectives ending in -y: easy → easier → the easiest."],
+["Comparatives","It was the ___ day of my life!",["best","better","goodest","most good"],"good → better → the best (irregular forms)."],
+["Word formation","Thank you for your ___. (KIND)",["kindness","kindly","kinder","kindful"],"After “your” we need a noun: kind → kindness."],
+["Word formation","The film was so ___ that I fell asleep. (BORE)",["boring","bored","boredom","bore"],"-ing adjectives describe the thing (a boring film); -ed adjectives describe how people feel (I was bored)."],
+["Phrasal verbs","Please ___ your shoes before you come in.",["take off","take up","take after","take over"],"take off = remove clothes or shoes."],
+["Phrasal verbs","Can you ___ my cat while I'm on holiday?",["look after","look for","look up","look into"],"look after = take care of."],
+["Collocations","Have you ___ your homework yet?",["done","made","did","make"],"We “do” homework, tasks and jobs."],
+["Modal verbs","You ___ wear a seatbelt in a car. It's the law.",["must","mustn't","can't","needn't"],"“Must” = it is necessary; it is a rule."],
+["Quantifiers","There aren't ___ apples left.",["any","some","no","much"],"Use “any” in negative sentences; “much” is only for uncountable nouns."],
+["Quantifiers","How ___ money do you have?",["much","many","lot","few"],"Money is uncountable → how much."],
+["Linking words","I was really tired, ___ I went to bed early.",["so","because","but","or"],"“So” introduces a result."],
+["Idioms","“This test is a piece of cake!” What does it mean?",["It's very easy","It's very difficult","It's about food","It's very long"],"“A piece of cake” = something very easy."]
+],[
+["Tenses","I ___ to Paris three times so far.",["have been","went","was","had been"],"“So far” = up to now → Present Perfect."],
+["Tenses","When we got to the cinema, the film ___.",["had already started","already started","has already started","was already starting"],"It started before we arrived → Past Perfect (had + past participle)."],
+["Tenses","You look tired. ___ all night?",["Have you been working","Do you work","Had you worked","Will you work"],"An activity that explains a present result (you look tired) → Present Perfect Continuous."],
+["Passive voice","This bridge ___ in 1890.",["was built","built","has built","is building"],"Past Simple Passive: was / were + past participle."],
+["Passive voice","English ___ all over the world.",["is spoken","speaks","is speaking","spoke"],"Present Simple Passive: am / is / are + past participle."],
+["Gerund & infinitive","I'm really looking forward to ___ you.",["seeing","see","saw","seen"],"“Look forward to” + -ing. Here “to” is a preposition."],
+["Gerund & infinitive","She decided ___ a new language.",["to learn","learning","learn","learned"],"decide + to-infinitive."],
+["Gerund & infinitive","He avoided ___ my question.",["answering","to answer","answer","answered"],"avoid + -ing."],
+["Conditionals","If it ___ tomorrow, we'll stay at home.",["rains","will rain","rained","would rain"],"First Conditional: If + Present Simple, will + verb."],
+["Conditionals","If I ___ rich, I would travel around the world.",["were","am","will be","have been"],"Second Conditional (unreal present): If + Past Simple, would + verb. “If I were…” is the classic form."],
+["Conditionals","You won't pass the exam ___ you study harder.",["unless","if","in case","otherwise"],"“Unless” = if not."],
+["Used to","When I was a child, I ___ climb trees every day.",["used to","use to","am used to","was used to"],"used to + verb = a past habit that is not true any more."],
+["Modal verbs","She ___ be at home. Her car isn't there and the lights are off.",["can't","must","should","has to"],"“Can't” = I'm sure it is NOT true (a logical conclusion)."],
+["Linking words","___ the rain, we went for a walk.",["Despite","Although","However","Because"],"“Despite” + noun or -ing; “although” + subject + verb."],
+["Linking words","He studied hard. ___, he failed the exam.",["However","Although","Despite","Because"],"“However,” starts a new sentence and shows contrast."],
+["Word formation","It's ___ to drive without a licence. (LEGAL)",["illegal","unlegal","inlegal","dislegal"],"Before “l” the negative prefix is usually “il-”: illegal, illogical."],
+["Word formation","Tourists love the ___ of Lviv's old streets. (BEAUTIFUL)",["beauty","beautiful","beautify","beautifully"],"After “the” we need a noun: beautiful → beauty."],
+["Word formation","Smoking is ___ to your health. (HARM)",["harmful","harmless","harming","harmed"],"-ful = full of (harmful); -less = without (harmless)."],
+["Phrasal verbs","We've ___ milk. Can you buy some?",["run out of","run into","run over","run away"],"run out of = have none left."],
+["Phrasal verbs","Don't ___! Keep trying and you'll succeed.",["give up","give away","give back","give out"],"give up = stop trying."],
+["Collocations","Don't worry, everyone ___ mistakes.",["makes","does","takes","has"],"We “make” mistakes, we don't “do” them."],
+["Idioms","“That phone costs an arm and a leg.” What does it mean?",["It's very expensive","It's very dangerous","It's very cheap","It's very heavy"],"“Cost an arm and a leg” = be very expensive."],
+["Relative clauses","That's the man ___ car was stolen.",["whose","who","which","whom"],"“Whose” shows possession: the man → his car."],
+["Question tags","You've finished your essay, ___?",["haven't you","didn't you","have you","don't you"],"Positive sentence → negative tag with the same auxiliary: have → haven't."],
+["Causative","I ___ my hair cut yesterday.",["had","made","did","let"],"Causative: have + object + past participle = someone else does it for you."]
+],[
+["Conditionals","If you ___ me, I would have helped you.",["had told","told","would tell","have told"],"Third Conditional (unreal past): If + Past Perfect, would have + past participle."],
+["Conditionals","If I had studied medicine, I ___ a doctor now.",["would be","would have been","will be","am"],"Mixed conditional: past condition (had studied) → present result (would be … now)."],
+["Conditionals","Had I known you were in hospital, I ___ you.",["would have visited","would visit","will visit","had visited"],"“Had I known…” = “If I had known…”: Third Conditional with inversion."],
+["Wishes","I wish I ___ more free time. I'm always so busy!",["had","have","will have","would have had"],"A wish about the present → Past Simple after “wish”."],
+["Wishes","I wish I ___ to the party last night. Everyone says it was amazing.",["had gone","went","have gone","would go"],"A regret about the past → Past Perfect after “wish”."],
+["Tenses","By the time you arrive, we ___ dinner.",["will have finished","will finish","finish","are finishing"],"“By the time…” + a future moment → Future Perfect: will have + past participle."],
+["Tenses","This time tomorrow, I ___ on a beach in Spain.",["will be lying","will lie","lie","have lain"],"An action in progress at a moment in the future → Future Continuous."],
+["Reported speech","“Where do you live?” he asked. → He asked me where ___.",["I lived","do I live","did I live","was I living"],"Reported questions use normal word order (subject + verb) and no do / did."],
+["Reported speech","“I am tired,” she said. → She said that she ___ tired.",["was","has been","will be","would be"],"In reported speech the tense usually moves one step back: am → was."],
+["Inversion","Never ___ such a beautiful sunset.",["have I seen","I have seen","I saw","did I saw"],"A negative word at the start (Never, Rarely, Seldom) → inversion: auxiliary + subject."],
+["Inversion","Hardly ___ home when it started to rain.",["had I got","I had got","I got","did I got"],"Hardly had + subject + past participle … when …"],
+["Inversion","Not only ___ the exam, but she also got the top score.",["did she pass","she passed","she did pass","passed she"],"“Not only” at the start → inversion: did + subject + verb."],
+["Passive voice","The painting ___ to be worth millions.",["is said","says","is saying","has said"],"Impersonal passive: is said / is believed / is thought + to-infinitive."],
+["Passive voice","The new school ___ by next September.",["will have been built","will build","is building","has built"],"Future Perfect Passive: will have been + past participle."],
+["Phrasal verbs","I can't ___ his rude behaviour any longer!",["put up with","put off","put on","put away"],"put up with = tolerate."],
+["Phrasal verbs","She ___ a brilliant idea for our project.",["came up with","came off","came down with","came over"],"come up with = think of an idea or a plan."],
+["Phrasal verbs","The match was ___ until next week because of the storm.",["put off","taken off","set off","turned off"],"put off = postpone, move to a later time."],
+["Used to","She has lived in London for years, so she is used to ___ on the left.",["driving","drive","drove","have driven"],"be used to + -ing = be accustomed to something."],
+["Modal verbs","You ___ told me earlier! Now it's too late.",["should have","must have","can have","would"],"should have + past participle = criticism or regret about the past."],
+["Modal verbs","The streets are wet. It ___ rained last night.",["must have","can't have","should have","needn't have"],"must have + past participle = I'm sure it happened."],
+["Gerund & infinitive","I'll never forget ___ the sea for the first time.",["seeing","to see","see","saw"],"forget / remember + -ing = a memory of the past; + to-infinitive = a task to do."],
+["Gerund & infinitive","He stopped ___ because it was bad for his health.",["smoking","to smoke","smoke","smoked"],"stop + -ing = quit an activity; stop + to-infinitive = stop in order to do something."],
+["Word formation","Her ___ to help others is admirable. (WILLING)",["willingness","willing","willingly","unwilling"],"After “her” we need a noun: willing → willingness."],
+["Word formation","Nobody predicted it. The results were completely ___. (EXPECT)",["unexpected","expected","expectation","unexpectedly"],"Nobody predicted it → a negative adjective with un-: unexpected."],
+["Idioms","“I'm feeling a bit under the weather.” What does it mean?",["I'm a little ill","I'm very happy","I'm wet from the rain","I'm very busy"],"“Under the weather” = slightly ill."],
+["Idioms","“I need to hit the books tonight.” What does it mean?",["I need to study hard","I need to tidy my room","I need to go to bed early","I need to return library books"],"“Hit the books” = study hard."]
+]];
+
+const CH = [
+{t:"Chapter 1", s:"The awakening", hp:100, dmg:20, q:"Ha! Another student who mixes up “since” and “for”!"},
+{t:"Chapter 2", s:"Red ink rage", hp:125, dmg:25, q:"You made me angry! Now the real grammar begins!"},
+{t:"Final chapter", s:"The last page", hp:150, dmg:30, q:"Never have you faced a boss like me! (Yes, that was inversion.)"}
+];
+const AURA = ["rgba(143,208,244,.32)","rgba(255,150,80,.34)","rgba(255,90,79,.45)"];
+const OK_T = ["Argh! My pages!","Lucky guess!","Ouch! My spine!","Stop correcting me!","Impossible!","Who taught you that?!"];
+const BAD_T = ["Wrong! Ha-ha-ha!","Is that your best English?","Red pen attack!","Another mistake for my collection!","My grandma writes better essays!","Tsk, tsk. Read the rules!"];
+const TIME_T = ["Too slow! Tick-tock!","The bell has rung, student!"];
+
+const IC = {
+check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+cross:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+arrow:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 14.8 3 8.6C3 5.9 5.1 4 7.6 4c1.8 0 3.4 1 4.4 2.5C13 5 14.6 4 16.4 4 18.9 4 21 5.9 21 8.6c0 6.2-9 11.9-9 11.9z"/></svg>',
+bolt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>'
+};
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="hb" d="M12 20.5S3 14.8 3 8.6C3 5.9 5.1 4 7.6 4c1.8 0 3.4 1 4.4 2.5C13 5 14.6 4 16.4 4 18.9 4 21 5.9 21 8.6c0 6.2-9 11.9-9 11.9z"/><path class="hl" d="M6.8 7.1c-.9.4-1.5 1.2-1.6 2.3"/><path class="hc" d="M12 6.8l-1.7 3.5 2.6 1.7-2 3.6"/></svg>';
+const SPLAT = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="26"/><circle cx="22" cy="33" r="9"/><circle cx="80" cy="29" r="8"/><circle cx="84" cy="66" r="10"/><circle cx="29" cy="80" r="8"/><circle cx="55" cy="14" r="6"/><circle cx="11" cy="60" r="5"/><circle cx="63" cy="89" r="5"/></svg>';
+
+const store = {
+get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let S = {snd: true, tmr: true};
+let G = null, scr = "start", paused = false, rulesMode = "info", chTimer = 0, sayTimer = 0, AC = null, askAt = 0;
+const T = {left: TIME, last: 0, raf: 0, on: false, sec: 30};
+
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const open = id => $(id).classList.remove("hide");
+const close = id => $(id).classList.add("hide");
+const focus = id => { try { $(id).focus({preventScroll: true}); } catch (e) {} };
+
+/* ---------- sound (made in the browser, no files) ---------- */
+function ac() {
+  if (!S.snd) return null;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  } catch (e) { return null; }
+}
+function tone(f, d, type, v, f2, at) {
+  const c = ac(); if (!c) return;
+  try {
+    const t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v || .1, t + .012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + d + .05);
+  } catch (e) {}
+}
+function noise(d, v, hz, at) {
+  const c = ac(); if (!c) return;
+  try {
+    const t = c.currentTime + (at || 0), n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b; fl.type = "lowpass"; fl.frequency.value = hz; g.gain.value = v;
+    s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t);
+  } catch (e) {}
+}
+const SFX = {
+tap() { tone(520, .06, "triangle", .06); },
+shot() { tone(300, .25, "triangle", .07, 900); },
+hit() { noise(.18, .28, 1600); tone(180, .2, "square", .06, 70); },
+crit() { noise(.3, .35, 2600); tone(140, .35, "sawtooth", .08, 50); tone(880, .18, "triangle", .07, 1320, .06); },
+hurt() { tone(200, .4, "sawtooth", .09, 70); noise(.3, .22, 700, .05); },
+tick() { tone(1200, .04, "square", .035); },
+phase() { tone(90, .9, "sawtooth", .09, 45); [392, 523, 659, 784].forEach((f, i) => tone(f, .22, "triangle", .07, 0, .55 + i * .11)); },
+heal() { tone(523, .18, "sine", .07, 1046); },
+hint() { tone(700, .12, "sine", .06, 350); },
+win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .28, "triangle", .09, 0, i * .13)); },
+lose() { [392, 349, 311, 262].forEach((f, i) => tone(f, .4, "sine", .09, 0, i * .22)); }
+};
+
+/* ---------- motion helpers ---------- */
+function ani(e, kf, o) {
+  if (RM || !e || !e.animate) return Promise.resolve();
+  try { const a = e.animate(kf, o); return new Promise(r => { a.onfinish = r; a.oncancel = r; }); }
+  catch (x) { return Promise.resolve(); }
+}
+const mv = (dx, dy, s, r) => `translate(${dx}px,${dy}px) translate(-50%,-50%) scale(${s == null ? 1 : s}) rotate(${r || 0}deg)`;
+function mid(e) { const r = e.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; }
+function bossPt() { const r = $("#bw .c1").getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height * .45}; }
+function spawn(cls, x, y, txt) {
+  const e = document.createElement("i");
+  e.className = cls;
+  if (txt != null) e.textContent = txt;
+  e.style.left = x + "px"; e.style.top = y + "px";
+  $("#fx").appendChild(e);
+  return e;
+}
+const fly = (e, kf, o) => ani(e, kf, o).then(() => e.remove());
+const boss = () => $("#bw .boss");
+
+function burst(p, n) {
+  if (RM) return;
+  const chars = "ABCDEFGHIKLMNOPRSTUWY?!";
+  for (let k = 0; k < n; k++) {
+    const isL = k % 3 === 0, e = spawn(isL ? "pl" : "pd", p.x, p.y, isL ? rnd(chars) : null);
+    if (isL) e.style.color = rnd(["#f3f0e6", "#8fd0f4", "#ff8a80"]);
+    const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 100;
+    fly(e, [{transform: mv(0, 0, 1), opacity: 1}, {transform: mv(Math.cos(a) * d, Math.sin(a) * d, .4, (Math.random() - .5) * 400), opacity: 0}], {duration: 600 + Math.random() * 450, easing: "cubic-bezier(.2,.7,.3,1)"});
+  }
+}
+function pages(p, n) {
+  if (RM) return;
+  for (let k = 0; k < n; k++) {
+    const e = spawn("pg", p.x, p.y), dx = (Math.random() - .5) * 320, up = 60 + Math.random() * 90, r = (Math.random() - .5) * 720;
+    fly(e, [{transform: mv(0, 0, .6), opacity: 1}, {transform: mv(dx * .5, -up, 1.1, r * .5), opacity: 1, offset: .4}, {transform: mv(dx, 140 + Math.random() * 120, 1, r), opacity: 0}], {duration: 1100 + Math.random() * 500, easing: "ease-out"});
+  }
+}
+function pop(txt, crit) {
+  const p = bossPt(), e = spawn("dmg" + (crit ? " c" : ""), p.x + (Math.random() - .5) * 60, p.y - 30, txt);
+  if (RM) { setTimeout(() => e.remove(), 1000); return; }
+  fly(e, [{transform: mv(0, 10, .5), opacity: 0}, {transform: mv(0, -14, 1.15), opacity: 1, offset: .2}, {transform: mv(0, -70, 1), opacity: 0}], {duration: crit ? 1300 : 1000, easing: "ease-out"});
+}
+function shake(px) {
+  ani($("#app"), [{transform: "none"}, {transform: `translate(${-px}px,${px * .4}px)`}, {transform: `translate(${px}px,${-px * .3}px)`}, {transform: `translate(${-px * .5}px,0)`}, {transform: "none"}], {duration: 340});
+}
+function flash() { ani($("#flash"), [{opacity: 0}, {opacity: .3}, {opacity: 0}], {duration: 420}); }
+function say(t, ms) {
+  const b = $("#bub");
+  b.textContent = t; b.classList.add("on");
+  clearTimeout(sayTimer); sayTimer = setTimeout(() => b.classList.remove("on"), ms || 2200);
+}
+function shoot(btn, txt, crit) {
+  if (RM || !btn) return Promise.resolve();
+  const a = mid(btn), b = bossPt(), e = spawn("shot" + (crit ? " c" : ""), a.x, a.y, txt), dx = b.x - a.x, dy = b.y - a.y;
+  return fly(e, [{transform: mv(0, 0, 1)}, {transform: mv(dx * .45, dy * .45 - 50, 1.1, -6), offset: .5}, {transform: mv(dx, dy, .45, -16)}], {duration: 480, easing: "cubic-bezier(.4,0,.8,.6)"});
+}
+function ink(i) {
+  const h = $("#hearts").children[i];
+  if (RM || !h) return Promise.resolve();
+  const a = bossPt(), b = mid(h);
+  a.y += 30;
+  const e = spawn("ink", a.x, a.y), dx = b.x - a.x, dy = b.y - a.y;
+  return fly(e, [{transform: mv(0, 0, .5)}, {transform: mv(dx * .5, dy * .5 - 40, 1.1), offset: .5}, {transform: mv(dx, dy, 1.3)}], {duration: 440, easing: "cubic-bezier(.5,0,.9,.5)"}).then(() => splat(b));
+}
+function splat(p) {
+  const e = spawn("splat", p.x, p.y);
+  e.innerHTML = SPLAT;
+  fly(e, [{transform: mv(0, 0, .3), opacity: 1}, {transform: mv(0, 0, 1.15), opacity: .95, offset: .25}, {transform: mv(0, 0, 1.3), opacity: 0}], {duration: 900, easing: "ease-out"});
+}
+function bossHit(crit) {
+  ani(boss().querySelector(".flash"), [{opacity: 0}, {opacity: .85}, {opacity: 0}], {duration: 240});
+  burst(bossPt(), crit ? 24 : 12);
+  ani($("#bw"), [{transform: "none"}, {transform: `translateX(${crit ? -16 : -9}px) rotate(-5deg)`}, {transform: `translateX(${crit ? 13 : 7}px) rotate(3deg)`}, {transform: "translateX(-4px)"}, {transform: "none"}], {duration: crit ? 460 : 340});
+  if (crit) shake(9);
+}
+function bossAttack() {
+  const s = boss();
+  s.classList.add("roar"); setTimeout(() => s.classList.remove("roar"), 750);
+  ani($("#bw"), [{transform: "none"}, {transform: "translateY(-8px) scale(1.03)", offset: .3}, {transform: "translateY(16px) scale(1.14)", offset: .6}, {transform: "none"}], {duration: 650, easing: "ease-in-out"});
+}
+function confetti() {
+  if (RM) return;
+  const chars = "ABCDEFGHIJKLMNOPRSTUVWXYZ!";
+  for (let k = 0; k < 46; k++) {
+    const e = spawn("cf", Math.random() * innerWidth, -30, rnd(chars));
+    e.style.color = rnd(["#f3f0e6", "#8fd0f4", "#ff8a80", "#f3f0e6"]);
+    fly(e, [{transform: mv(0, 0)}, {transform: mv((Math.random() - .5) * 160, innerHeight + 80, 1, (Math.random() - .5) * 720)}], {duration: 2200 + Math.random() * 1800, delay: Math.random() * 900, easing: "cubic-bezier(.3,.1,.6,1)", fill: "backwards"});
+  }
+}
+
+/* ---------- drawing the HUD ---------- */
+function drawHP(v) {
+  const max = CH[G.ch].hp, hp = v == null ? G.hp : v, pc = hp / max * 100, bar = $("#hpBar");
+  $("#hpF").style.width = pc + "%"; $("#hpG").style.width = pc + "%";
+  $("#hpT").textContent = hp + " / " + max;
+  bar.setAttribute("aria-valuenow", hp); bar.setAttribute("aria-valuemax", max);
+  bar.classList.toggle("low", hp > 0 && pc <= 35);
+}
+function drawHearts(lost, gain) {
+  const h = $("#hearts");
+  h.innerHTML = Array.from({length: MAXH}, (_, i) => `<span class="h${i < G.hearts ? "" : " off"}">${HEART}</span>`).join("");
+  h.setAttribute("aria-label", `Hearts: ${G.hearts} of ${MAXH}`);
+  const e = h.children[lost >= 0 ? lost : gain];
+  if (e) ani(e, lost >= 0 ? [{transform: "scale(1.7) rotate(-14deg)"}, {transform: "scale(.8)"}, {transform: "none"}] : [{transform: "scale(0)"}, {transform: "scale(1.5)"}, {transform: "none"}], {duration: 480, easing: "ease-out"});
+}
+function drawCombo() {
+  const r = G.streak % 3, c = $("#combo");
+  c.querySelectorAll("i").forEach((p, i) => p.classList.toggle("on", i < r));
+  c.classList.toggle("ready", r === 2);
+  c.setAttribute("aria-label", r === 2 ? "Next correct answer is a critical hit" : "Streak " + G.streak);
+  $("#comboT").textContent = "Streak " + G.streak;
+}
+function drawHint() { $("#hintN").textContent = G.hint; $("#bHint").disabled = G.hint < 1 || G.st !== "ask"; }
+function setPhase(c) {
+  boss().setAttribute("class", "boss p" + (c + 1));
+  $("#stage").style.setProperty("--au", AURA[c]);
+  $("#label").textContent = CH[c].t;
+  $("#bSub").textContent = CH[c].s;
+}
+function drawAll() { drawHP(); drawHearts(); drawCombo(); drawHint(); }
+
+/* ---------- questions ---------- */
+function qHTML(q, fill) {
+  const h = esc(q).replace(/\(([A-Z]{3,})\)\s*$/, '<span class="root">$1</span>');
+  return h.replace("___", () => fill == null ? '<span class="gap" role="img" aria-label="blank"></span>' : '<span class="gap f">' + esc(fill) + "</span>");
+}
+function renderQ() {
+  const q = G.q, src = BANK[q.c][q.i];
+  $("#qCat").textContent = src[0];
+  $("#qNo").textContent = "Question " + (G.n + 1);
+  $("#qT").innerHTML = qHTML(src[1]);
+  $("#ans").innerHTML = q.o.map((t, k) => { const g = q.gone.includes(k); return `<button class="a${g ? " gone" : ""}" data-k="${k}"${g ? " disabled" : ""}><span class="l">${LET[k]}</span><span class="x">${esc(t)}</span></button>`; }).join("");
+  $("#ans").classList.remove("hide"); $("#fb").classList.add("hide");
+  drawHint();
+  askAt = performance.now() + 400;
+  ani($("#card"), [{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 260, easing: "ease-out"});
+  [...$("#ans").children].forEach((b, k) => ani(b, [{opacity: 0, transform: "translateY(10px)"}, {opacity: b.disabled ? .3 : 1, transform: "none"}], {duration: 260, delay: 70 + k * 50, easing: "ease-out", fill: "backwards"}));
+}
+function ask() {
+  let pool = G.pools[G.ch];
+  if (!pool.length) pool = G.pools[G.ch] = shuffle(BANK[G.ch].map((_, i) => i));
+  const i = pool.pop(), src = BANK[G.ch][i], o = shuffle(src[2].slice());
+  G.q = {c: G.ch, i, o, a: o.indexOf(src[2][0]), gone: []};
+  G.st = "ask";
+  renderQ();
+  qStart();
+}
+
+/* ---------- timer ---------- */
+function drawT() {
+  const s = Math.max(0, Math.ceil(T.left / 1000));
+  $("#tF").style.transform = `scaleX(${Math.max(0, T.left / TIME)})`;
+  if (s !== T.sec) { T.sec = s; if (T.on && s <= 5 && s > 0) SFX.tick(); }
+  $("#tS").textContent = s;
+  $("#timer").classList.toggle("low", s <= 5);
+}
+function tick(now) {
+  if (!T.on) return;
+  T.left -= Math.min(250, Math.max(0, now - T.last)); T.last = now;
+  drawT();
+  if (T.left <= 0) { T.on = false; pick(null); return; }
+  T.raf = requestAnimationFrame(tick);
+}
+function run() { T.on = true; T.last = performance.now(); cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(tick); }
+function qStart() {
+  T.left = TIME; T.sec = 30; G.t0 = performance.now();
+  $("#timer").classList.toggle("hide", !S.tmr);
+  drawT();
+  if (S.tmr && !paused) run();
+}
+function qStop() {
+  T.on = false; cancelAnimationFrame(T.raf);
+  if (G && G.t0) { G.ms += performance.now() - G.t0; G.t0 = 0; }
+}
+function qResume() {
+  if (!G || G.st !== "ask") return;
+  G.t0 = performance.now();
+  $("#timer").classList.toggle("hide", !S.tmr);
+  if (S.tmr && T.left > 0) run();
+}
+
+/* ---------- answering ---------- */
+function pick(k) {
+  if (!G || G.st !== "ask" || paused) return;
+  if (k != null && performance.now() < askAt) return;
+  G.st = "fx"; qStop(); drawHint();
+  const ok = k === G.q.a, bs = [...$("#ans").children];
+  bs.forEach(b => b.disabled = true);
+  if (k != null) bs[k].classList.add(ok ? "ok" : "bad");
+  if (!ok) bs[G.q.a].classList.add("right");
+  if (ok) hit(bs[k], k); else hurt(k);
+}
+async function hit(btn, k) {
+  const g = G;
+  G.n++; G.right++; G.streak++; G.best = Math.max(G.best, G.streak);
+  const crit = G.streak % 3 === 0, dmg = CH[G.ch].dmg * (crit ? 2 : 1);
+  drawCombo(); SFX.shot();
+  await shoot(btn, G.q.o[G.q.a], crit);
+  if (G !== g) return;
+  G.hp = Math.max(0, G.hp - dmg);
+  drawHP();
+  if (crit) SFX.crit(); else SFX.hit();
+  bossHit(crit);
+  pop((crit ? "Critical! " : "") + "-" + dmg, crit);
+  if (G.hp === 0) {
+    pages(bossPt(), G.ch === 2 ? 18 : 10);
+    shake(G.ch === 2 ? 14 : 10);
+    if (G.ch === 2) { boss().classList.add("ko"); burst(bossPt(), 30); say("Noooo… I've been… corrected…", 6000); }
+    else say(G.ch === 0 ? "Grr… This is not the end!" : "Impossible! Time for my final chapter!", 4000);
+  } else say(rnd(OK_T), 1800);
+  await wait(RM ? 150 : 420);
+  if (G !== g) return;
+  feedback(true, dmg, crit, k);
+}
+async function hurt(k) {
+  const g = G;
+  G.n++; G.wrong++; G.streak = 0;
+  G.miss.push({c: G.q.c, i: G.q.i, p: k == null ? null : G.q.o[k]});
+  drawCombo(); bossAttack();
+  const hi = G.hearts - 1;
+  await ink(hi);
+  if (G !== g) return;
+  G.hearts--;
+  drawHearts(hi);
+  SFX.hurt(); flash(); shake(6);
+  if (G.hearts === 0) { boss().classList.add("laugh"); say("Class dismissed! Ha-ha-ha!", 6000); }
+  else say(k == null ? rnd(TIME_T) : rnd(BAD_T), 2000);
+  await wait(RM ? 150 : 420);
+  if (G !== g) return;
+  feedback(false, 0, false, k);
+}
+function feedback(ok, dmg, crit, k) {
+  const q = G.q, src = BANK[q.c][q.i], ans = q.o[q.a], ansEl = $("#ans"), fb = $("#fb");
+  $("#qT").innerHTML = qHTML(src[1], ans);
+  const nxt = G.hearts === 0 ? "See results" : G.hp === 0 ? (G.ch === 2 ? "Claim your victory" : "Next chapter") : "Next question";
+  const head = ok
+    ? `<span class="v ok">${IC.check}${crit ? "Critical hit!" : "Correct!"}</span><span class="dm">-${dmg} HP</span>`
+    : `<span class="v bad">${IC.cross}${k == null ? "Time's up!" : "Not quite!"}</span><span class="dm">-1 heart</span>`;
+  const line = ok ? "" : `<p class="fa">${k == null ? "" : `<s>${esc(q.o[k])}</s> → `}<b>${esc(ans)}</b></p>`;
+  fb.style.minHeight = ansEl.offsetHeight + "px";
+  fb.innerHTML = `<div class="fh">${head}</div>${line}<p class="tip"><b>Tip:</b> ${esc(src[3])}</p><button class="btn pri nx" id="bNext">${nxt}${IC.arrow}</button>`;
+  ansEl.classList.add("hide"); fb.classList.remove("hide");
+  G.st = "fb";
+  $("#bNext").onclick = next;
+  ani(fb, [{opacity: 0, transform: "translateY(10px)"}, {opacity: 1, transform: "none"}], {duration: 260, easing: "ease-out"});
+  focus("#bNext");
+  if (fb.getBoundingClientRect().bottom > innerHeight) fb.scrollIntoView({block: "end", behavior: RM ? "auto" : "smooth"});
+}
+function next() {
+  if (!G || G.st !== "fb" || paused) return;
+  SFX.tap();
+  if (G.hearts === 0) return end(false);
+  if (G.hp === 0) return G.ch === 2 ? end(true) : chapter(G.ch + 1);
+  ask();
+}
+function fifty() {
+  if (!G || G.st !== "ask" || paused || G.hint < 1) return;
+  G.hint--;
+  const w = shuffle([0, 1, 2, 3].filter(k => k !== G.q.a)).slice(0, 2), bs = $("#ans").children;
+  G.q.gone = w;
+  w.forEach(k => { bs[k].classList.add("gone"); bs[k].disabled = true; });
+  drawHint(); SFX.hint();
+}
+
+/* ---------- chapters, start and end ---------- */
+function chapter(c) {
+  G.gain = -1;
+  if (c > 0) {
+    G.ch = c; G.hp = CH[c].hp; G.hint = 1;
+    if (G.hearts < MAXH) { G.gain = G.hearts; G.hearts++; }
+  }
+  G.st = "trans"; G.q = null;
+  setPhase(c);
+  drawHP(0); drawHearts(); drawCombo(); drawHint();
+  $("#chT").textContent = CH[c].t;
+  $("#chS").textContent = CH[c].s;
+  $("#chQ").textContent = "“" + CH[c].q + "”";
+  $("#chI").innerHTML = [
+    `<span class="hr">${IC.heart}${c === 0 ? MAXH + " hearts" : G.gain >= 0 ? "+1 heart" : "Hearts full"}</span>`,
+    `<span class="bl">50:50 ready</span>`,
+    `<span class="bl">${IC.bolt}Hits deal ${CH[c].dmg}</span>`
+  ].join("");
+  open("#ovCh");
+  if (c > 0) SFX.phase();
+  clearTimeout(chTimer); chTimer = setTimeout(closeCh, 3800);
+}
+function closeCh() {
+  clearTimeout(chTimer);
+  if (!G || G.st !== "trans") return;
+  close("#ovCh");
+  drawHP();
+  if (G.gain >= 0) { drawHearts(-1, G.gain); SFX.heal(); G.gain = -1; }
+  ani($("#bw"), [{transform: "scale(.7)", opacity: .4}, {transform: "scale(1.08)", opacity: 1, offset: .6}, {transform: "none", opacity: 1}], {duration: 520, easing: "ease-out"});
+  ask();
+}
+function show(id) {
+  document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id));
+  scr = id === "sBattle" ? "battle" : id === "sEnd" ? "end" : "start";
+  $("#bPause").classList.toggle("hide", scr !== "battle");
+  if (scr === "start") $("#label").textContent = "Grammar boss battle";
+  if (scr === "end") $("#label").textContent = "Results";
+  $("#" + id).scrollTop = 0;
+}
+function newGame() {
+  clearTimeout(chTimer);
+  if (G) qStop();
+  paused = false;
+  ["#ovPause", "#ovRules", "#ovCh"].forEach(close);
+  G = {ch: 0, hp: CH[0].hp, hearts: MAXH, streak: 0, best: 0, hint: 1, pools: BANK.map(b => shuffle(b.map((_, i) => i))), q: null, n: 0, right: 0, wrong: 0, miss: [], ms: 0, t0: 0, st: "trans", over: false, win: false, gain: -1};
+  show("sBattle");
+  $("#bub").classList.remove("on");
+  $("#qCat").textContent = "Get ready"; $("#qNo").textContent = ""; $("#qT").textContent = "";
+  $("#ans").innerHTML = ""; $("#ans").classList.remove("hide"); $("#fb").classList.add("hide");
+  $("#timer").classList.toggle("hide", !S.tmr);
+  T.left = TIME; T.on = false; drawT();
+  chapter(0);
+}
+function end(win) {
+  clearTimeout(chTimer); qStop();
+  G.st = "end"; G.over = true; G.win = win; paused = false;
+  ["#ovPause", "#ovCh"].forEach(close);
+  const tot = G.right + G.wrong, acc = tot ? Math.round(G.right * 100 / tot) : 0;
+  const stars = win ? (acc >= 90 ? 3 : acc >= 75 ? 2 : 1) : 0;
+  $("#eT").textContent = win ? "Victory!" : "Defeated…";
+  $("#eS").textContent = win ? "Grammaroth has been corrected. The cursed textbook is closed for good!" : `Grammaroth wins this time. You reached ${G.ch === 2 ? "the final chapter" : "chapter " + (G.ch + 1)}. Read the tips below and try again!`;
+  $("#bwE .boss").setAttribute("class", "boss p" + (G.ch + 1) + (win ? " ko" : " laugh"));
+  $("#sEnd .ehero").style.setProperty("--au", AURA[G.ch]);
+  $("#stars").innerHTML = [0, 1, 2].map(i => `<span class="${i < stars ? "on" : ""}">${IC.star}</span>`).join("");
+  $("#stars").setAttribute("aria-label", stars + " of 3 stars");
+  $("#stars").classList.toggle("hide", !win);
+  $("#rank").textContent = win ? ["", "Brave student", "Word warrior", "Grammar legend"][stars] : "Apprentice: almost there!";
+  $("#grade").textContent = acc >= 95 ? "A+" : acc >= 85 ? "A" : acc >= 75 ? "B" : acc >= 60 ? "C" : "D";
+  const rows = [["Accuracy", acc + "%"], ["Correct answers", G.right + " / " + tot], ["Best streak", G.best], ["Time", fmt(G.ms)], win ? ["Hearts left", G.hearts + " / " + MAXH] : ["Chapter reached", (G.ch + 1) + " / 3"]];
+  $("#sg").innerHTML = rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("");
+  let nb = false;
+  if (win) {
+    const b = store.get("gbb-best", null);
+    if (!b || stars > b.s || (stars === b.s && (acc > b.a || (acc === b.a && G.ms < b.t)))) { store.set("gbb-best", {s: stars, a: acc, t: Math.round(G.ms)}); nb = true; }
+  }
+  $("#newB").classList.toggle("hide", !nb);
+  const m = G.miss, cnt = {};
+  m.forEach(x => { const c = BANK[x.c][x.i][0]; cnt[c] = (cnt[c] || 0) + 1; });
+  $("#mT").textContent = m.length ? `Your mistakes (${m.length})` : "No mistakes. Flawless!";
+  $("#tp").textContent = m.length ? "Practise: " + Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([c, n]) => n > 1 ? `${c} ×${n}` : c).join(" · ") : "Every answer was correct. Impressive!";
+  $("#ml").innerHTML = m.map(x => {
+    const src = BANK[x.c][x.i], gap = src[1].includes("___");
+    return `<li><span class="chip">${esc(src[0])}</span><p class="rq">${qHTML(src[1], src[2][0])}</p><p class="ry">${x.p == null ? "No answer: time ran out." : `Your answer: <s>${esc(x.p)}</s>`}${gap ? "" : ` · Correct: <b>${esc(src[2][0])}</b>`}</p><p class="tip"><b>Tip:</b> ${esc(src[3])}</p></li>`;
+  }).join("");
+  show("sEnd"); drawBest();
+  [...$("#stars").children].forEach((s, i) => ani(s, [{transform: "scale(0) rotate(-40deg)"}, {transform: "scale(1.3)"}, {transform: "none"}], {duration: 480, delay: 250 + i * 220, easing: "ease-out", fill: "backwards"}));
+  if (win) { SFX.win(); confetti(); } else SFX.lose();
+}
+
+/* ---------- menus ---------- */
+function pause() {
+  if (!G || scr !== "battle" || paused || G.st === "trans" || G.st === "end") return;
+  paused = true;
+  if (G.st === "ask") qStop();
+  $("#oT2").checked = S.tmr;
+  open("#ovPause"); focus("#bRes");
+}
+function resume() {
+  if (!paused) return;
+  paused = false; close("#ovPause");
+  qResume();
+}
+function openRules(mode) {
+  rulesMode = mode;
+  $("#bGot").textContent = mode === "start" ? "Got it, let's fight!" : mode === "pause" ? "Back to the battle" : "Got it";
+  open("#ovRules"); $("#ovRules .pan").scrollTop = 0; focus("#bGot");
+}
+function closeRules() {
+  close("#ovRules"); store.set("gbb-seen", true);
+  if (rulesMode === "start") newGame();
+  else if (paused) focus("#bRes");
+}
+function drawBest() {
+  const b = store.get("gbb-best", null), el = $("#best");
+  if (!b || typeof b.s !== "number") { el.classList.add("hide"); return; }
+  el.innerHTML = `Your best: <span class="mst">${[0, 1, 2].map(i => `<span class="${i < b.s ? "on" : ""}">${IC.star}</span>`).join("")}</span> ${esc(b.a)}% · ${esc(fmt(b.t))}`;
+  el.classList.remove("hide");
+}
+function syncS() {
+  $("#oT").checked = S.tmr; $("#oT2").checked = S.tmr; $("#oS").checked = S.snd;
+  const b = $("#bSnd");
+  b.setAttribute("aria-pressed", S.snd ? "true" : "false");
+  b.setAttribute("aria-label", S.snd ? "Sound on" : "Sound off");
+  $("#sndW").classList.toggle("hide", !S.snd);
+  $("#sndX").classList.toggle("hide", S.snd);
+}
+function setSnd(v) { S.snd = v; store.set("gbb-set", S); syncS(); if (v) SFX.tap(); }
+function setTmr(v) { S.tmr = v; store.set("gbb-set", S); syncS(); }
+
+function onKey(e) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key;
+  if (!$("#ovRules").classList.contains("hide")) { if (k === "Escape") closeRules(); return; }
+  if (scr !== "battle" || !G) return;
+  if (paused) { if (k === "Escape") { e.preventDefault(); resume(); } return; }
+  if (G.st === "trans") { if (k === "Enter" || k === " ") { e.preventDefault(); closeCh(); } return; }
+  if (k === "Escape" || k === "p" || k === "P") { pause(); return; }
+  if (G.st === "ask") {
+    let i = k.length === 1 ? "1234".indexOf(k) : -1;
+    if (i < 0 && k.length === 1) i = "abcd".indexOf(k.toLowerCase());
+    if (i >= 0) { const b = $("#ans").children[i]; if (b && !b.disabled) { e.preventDefault(); pick(i); } }
+    else if (k === "h" || k === "H") fifty();
+  } else if (G.st === "fb" && (k === "Enter" || k === " " || k === "ArrowRight")) {
+    if (document.activeElement && document.activeElement.id === "bNext" && k !== "ArrowRight") return;
+    e.preventDefault(); next();
+  }
+}
+
+/* ---------- wiring ---------- */
+const sb = $("#sStart .boss");
+$("#bw").appendChild(sb.cloneNode(true));
+$("#bwE").appendChild(sb.cloneNode(true));
+$("#info").textContent = BANK.reduce((n, b) => n + b.length, 0) + " questions · 3 chapters · 11th grade, B1–B2";
+
+$("#bStart").onclick = () => { ac(); SFX.tap(); if (store.get("gbb-seen", false)) newGame(); else openRules("start"); };
+$("#bRules").onclick = () => { ac(); SFX.tap(); openRules("info"); };
+$("#bGot").onclick = closeRules;
+$("#ans").onclick = e => { const b = e.target.closest(".a"); if (b && !b.disabled) pick(+b.dataset.k); };
+$("#bHint").onclick = fifty;
+$("#bPause").onclick = pause;
+$("#bRes").onclick = resume;
+$("#bHow").onclick = () => openRules("pause");
+$("#bRe").onclick = () => { ac(); newGame(); };
+$("#bQuit").onclick = () => { qStop(); paused = false; close("#ovPause"); G = null; show("sStart"); };
+$("#ovCh").onclick = closeCh;
+$("#bAgain").onclick = () => { ac(); newGame(); };
+$("#bMenu").onclick = () => { G = null; show("sStart"); };
+$("#bSnd").onclick = () => setSnd(!S.snd);
+$("#oS").onchange = e => setSnd(e.target.checked);
+$("#oT").onchange = e => setTmr(e.target.checked);
+$("#oT2").onchange = e => setTmr(e.target.checked);
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+addEventListener("keydown", onKey);
+
+function restore() {
+  paused = false;
+  show("sBattle"); setPhase(G.ch); drawAll();
+  $("#timer").classList.toggle("hide", !S.tmr);
+  if (G.st === "ask" && G.q) { renderQ(); qStart(); }
+  else if (G.hearts <= 0) end(false);
+  else if (G.hp <= 0) { if (G.ch === 2) end(true); else chapter(G.ch + 1); }
+  else ask();
+}
+function start(d) {
+  d = d || {};
+  const s = d.S || store.get("gbb-set", null);
+  if (s) S = {snd: s.snd !== false, tmr: s.tmr !== false};
+  syncS(); drawBest();
+  if (d.G && d.scr === "battle" && !d.G.over) { G = d.G; G.t0 = 0; restore(); }
+}
+try { window.claude?.hot?.snapshot?.(() => ({S, scr, G: G && !G.over ? G : null})); } catch (e) {}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
